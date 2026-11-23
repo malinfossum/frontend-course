@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import AppBox from './components/AppBox.vue'
 import AppCounter from './components/AppCounter.vue'
 import AppModal from './components/AppModal.vue'
+import ShopCart from './components/ShopCart.vue'
 import TodoList from './components/TodoList.vue'
 
 // Same AppModal as the delete dialog, different content, its own state.
@@ -19,6 +20,7 @@ const isAboutOpen = ref(false)
       <!-- One frame, two different contents: the card style lives in AppBox only. -->
       <AppBox><AppCounter /></AppBox>
       <AppBox><TodoList /></AppBox>
+      <AppBox><ShopCart /></AppBox>
     </div>
 
     <!-- No #actions here, so AppModal shows its fallback OK button. -->
