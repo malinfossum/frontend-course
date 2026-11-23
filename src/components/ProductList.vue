@@ -10,9 +10,11 @@ const cart = useCartStore()
 <template>
   <ul class="rows">
     <li v-for="product in products" :key="product.id" class="row">
-      <span>
+      <span class="label">
         <span class="name">{{ product.name }}</span>
-        <span class="secondary"> · {{ money(product.price) }}</span>
+        <!-- Hidden, but read aloud and copied: "Notebook, 89 kr", not "Notebook89 kr". -->
+        <span class="visually-hidden">, </span>
+        <span class="secondary">{{ money(product.price) }}</span>
       </span>
       <button type="button" :aria-label="'Add ' + product.name" @click="cart.addProduct(product.id)">
         Add
@@ -29,17 +31,24 @@ const cart = useCartStore()
 }
 
 .row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
   padding-block: 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 
+/* Name over price on every row, so no row is wider than its neighbors. */
+.label {
+  display: grid;
+  min-width: 0;
+}
+
 .name {
   font-weight: 600;
+  /* A long name breaks inside its column instead of running into the button. */
+  overflow-wrap: anywhere;
 }
 
 .secondary {

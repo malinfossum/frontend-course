@@ -33,9 +33,11 @@ async function keepFocus(change: () => void): Promise<void> {
   <template v-else>
     <ul ref="list" class="rows" aria-label="Cart lines" tabindex="-1">
       <li v-for="line in lines" :key="line.productId" class="row">
-        <span>
+        <span class="label">
           <span class="name">{{ line.name }}</span>
-          <span class="secondary"> · {{ money(line.price) }} each</span>
+          <!-- Hidden, but read aloud and copied: "Notebook, 89 kr", not "Notebook89 kr". -->
+          <span class="visually-hidden">, </span>
+          <span class="secondary">{{ money(line.price) }} each</span>
         </span>
         <span class="quantity">
           <button
@@ -76,20 +78,36 @@ async function keepFocus(change: () => void): Promise<void> {
   margin: 0;
   padding: 0;
   list-style: none;
+  /* The rows measure the list, not the window: the card is narrower than the page. */
+  container-type: inline-size;
 }
 
+/* Narrow: label on top, controls under it. Every row stacks the same way. */
 .row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 0.5rem;
   padding-block: 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 
+/* Wide enough for label and controls side by side: every row switches together. */
+@container (min-width: 21rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* Name over price on every row, so no row is wider than its neighbors. */
+.label {
+  display: grid;
+  min-width: 0;
+}
+
 .name {
   font-weight: 600;
+  /* A long name breaks inside its column instead of running into the buttons. */
+  overflow-wrap: anywhere;
 }
 
 .secondary {

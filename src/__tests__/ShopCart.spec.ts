@@ -34,6 +34,13 @@ describe('ShopCart', () => {
     expect(summary(view)[1]).toMatch(/^288\s*kr$/)
   })
 
+  it('separates name and price in the text, not only visually', () => {
+    const view = mountShop()
+    const cartLine = view.get('ul[aria-label="Cart lines"] li').text()
+    expect(cartLine).toMatch(/^Notebook, 89\s*kr each/)
+    expect(view.get('.rows li').text()).toMatch(/^Notebook, 89\s*kr/)
+  })
+
   it('shows the empty message after the cart is emptied', async () => {
     const view = mountShop()
     await view.get('.clear').trigger('click')
