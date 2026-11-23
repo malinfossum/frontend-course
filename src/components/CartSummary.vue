@@ -1,28 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { cartState } from '@/cart/cartState'
 import { money } from '@/cart/money'
-import { products } from '@/cart/products'
+import { useCartStore } from '@/stores/cartStore'
 
-// The summary works out its own numbers.
-const itemCount = computed(() => cartState.items.reduce((sum, item) => sum + item.quantity, 0))
-const totalPrice = computed(() =>
-  cartState.items.reduce((sum, item) => {
-    const product = products.find((product) => product.id === item.productId)
-    return sum + (product?.price ?? 0) * item.quantity
-  }, 0),
-)
+// Display only: the store owns what "total" means.
+const cart = useCartStore()
 </script>
 
 <template>
   <dl class="total" aria-live="polite">
     <div>
       <dt>Items</dt>
-      <dd>{{ itemCount }}</dd>
+      <dd>{{ cart.itemCount }}</dd>
     </div>
     <div>
       <dt>Total</dt>
-      <dd>{{ money(totalPrice) }}</dd>
+      <dd>{{ money(cart.totalPrice) }}</dd>
     </div>
   </dl>
 </template>

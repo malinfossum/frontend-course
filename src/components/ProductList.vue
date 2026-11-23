@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import { cartState } from '@/cart/cartState'
 import { money } from '@/cart/money'
 import { products } from '@/cart/products'
+import { useCartStore } from '@/stores/cartStore'
 
-// The product list knows the shared state and changes it directly.
-function addProduct(productId: number): void {
-  const item = cartState.items.find((item) => item.productId === productId)
-  if (item) {
-    item.quantity += 1
-  } else {
-    cartState.items.push({ productId, quantity: 1 })
-  }
-}
+// The list asks the store to add; it no longer knows how a cart line works.
+const cart = useCartStore()
 </script>
 
 <template>
@@ -21,7 +14,7 @@ function addProduct(productId: number): void {
         <span class="name">{{ product.name }}</span>
         <span class="secondary"> · {{ money(product.price) }}</span>
       </span>
-      <button type="button" :aria-label="'Add ' + product.name" @click="addProduct(product.id)">
+      <button type="button" :aria-label="'Add ' + product.name" @click="cart.addProduct(product.id)">
         Add
       </button>
     </li>

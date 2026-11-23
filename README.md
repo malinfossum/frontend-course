@@ -2,7 +2,7 @@
 
 My work for the Vue module (Single Page Applications with Vue) of the Fagskole frontend course, which I take as part of GET Prepared at Fagskolen GET Academy. Week 1 is a set of small exercises. From week 2 I build my own project, a visual day planner, instead of the shared class app. Later drills land here when they stand on their own.
 
-**Stack:** Vue 3 (Composition API, `<script setup>`), TypeScript, Vite, Vitest, ESLint + Oxlint.
+**Stack:** Vue 3 (Composition API, `<script setup>`), Pinia, TypeScript, Vite, Vitest, ESLint + Oxlint.
 
 ## Setup
 
@@ -26,3 +26,9 @@ npm run dev
 | Tuesday | Directives and lists: `v-if`, `v-show`, `v-for` with `:key`, `v-model` and its modifiers (`TodoList`) |
 | Wednesday | Components and testing: `TodoList` split into `TodoForm`, `TodoItem` and `TodoStats` with props and emits, plus component tests |
 | Thursday | Slots and modals: `AppBox` with a default slot, `AppModal` on a native `<dialog>` with named slots, used for the delete confirm |
+
+## Week 3: drills
+
+| Day | Topic |
+| --- | --- |
+| Monday | Pinia: a working cart whose components all changed one shared `reactive()` object moves into a setup store (`useCartStore`) with state, getters and actions. Components read the store and change it only through actions. Store tests cover the task's check list |

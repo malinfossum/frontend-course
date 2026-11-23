@@ -1,32 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cartState } from '@/cart/cartState'
 import { money } from '@/cart/money'
 import { products } from '@/cart/products'
+import { useCartStore } from '@/stores/cartStore'
 
+const cart = useCartStore()
+
+// Reads the shared items; every change below goes through an action.
 const lines = computed(() =>
-  cartState.items.map((item) => {
+  cart.items.map((item) => {
     const product = products.find((product) => product.id === item.productId)
     return { ...item, name: product?.name ?? 'Unknown product', price: product?.price ?? 0 }
   }),
 )
-
-// This component changes the same shared state directly too.
-function changeQuantity(productId: number, delta: number): void {
-  const item = cartState.items.find((item) => item.productId === productId)
-  if (!item) return
-  item.quantity += delta
-  if (item.quantity <= 0) removeProduct(productId)
-}
-
-function removeProduct(productId: number): void {
-  const index = cartState.items.findIndex((item) => item.productId === productId)
-  if (index >= 0) cartState.items.splice(index, 1)
-}
-
-function clearCart(): void {
-  cartState.items.splice(0)
-}
 </script>
 
 <template>
@@ -42,7 +28,7 @@ function clearCart(): void {
           <button
             type="button"
             :aria-label="'One fewer ' + line.name"
-            @click="changeQuantity(line.productId, -1)"
+            @click="cart.changeQuantity(line.productId, -1)"
           >
             −
           </button>
@@ -50,21 +36,21 @@ function clearCart(): void {
           <button
             type="button"
             :aria-label="'One more ' + line.name"
-            @click="changeQuantity(line.productId, 1)"
+            @click="cart.changeQuantity(line.productId, 1)"
           >
             +
           </button>
           <button
             type="button"
             :aria-label="'Remove ' + line.name"
-            @click="removeProduct(line.productId)"
+            @click="cart.removeProduct(line.productId)"
           >
             Remove
           </button>
         </span>
       </li>
     </ul>
-    <button type="button" class="clear" @click="clearCart">Empty the cart</button>
+    <button type="button" class="clear" @click="cart.clearCart()">Empty the cart</button>
   </template>
 </template>
 
