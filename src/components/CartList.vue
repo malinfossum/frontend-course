@@ -35,6 +35,8 @@ async function keepFocus(change: () => void): Promise<void> {
       <li v-for="line in lines" :key="line.productId" class="row">
         <span class="label">
           <span class="name">{{ line.name }}</span>
+          <!-- Hidden, but read aloud and copied: "Notebook, 89 kr", not "Notebook89 kr". -->
+          <span class="visually-hidden">, </span>
           <span class="secondary">{{ money(line.price) }} each</span>
         </span>
         <span class="quantity">
@@ -104,6 +106,8 @@ async function keepFocus(change: () => void): Promise<void> {
 
 .name {
   font-weight: 600;
+  /* A long name breaks inside its column instead of running into the buttons. */
+  overflow-wrap: anywhere;
 }
 
 .secondary {

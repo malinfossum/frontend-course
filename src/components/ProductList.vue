@@ -12,6 +12,8 @@ const cart = useCartStore()
     <li v-for="product in products" :key="product.id" class="row">
       <span class="label">
         <span class="name">{{ product.name }}</span>
+        <!-- Hidden, but read aloud and copied: "Notebook, 89 kr", not "Notebook89 kr". -->
+        <span class="visually-hidden">, </span>
         <span class="secondary">{{ money(product.price) }}</span>
       </span>
       <button type="button" :aria-label="'Add ' + product.name" @click="cart.addProduct(product.id)">
@@ -45,6 +47,8 @@ const cart = useCartStore()
 
 .name {
   font-weight: 600;
+  /* A long name breaks inside its column instead of running into the button. */
+  overflow-wrap: anywhere;
 }
 
 .secondary {
