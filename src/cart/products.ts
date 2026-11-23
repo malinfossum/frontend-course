@@ -15,7 +15,11 @@ export const products: Product[] = [
   { id: 3, name: 'Tote bag', price: 129 },
 ]
 
+export function productOf(productId: number): Product | undefined {
+  return products.find((product) => product.id === productId)
+}
+
 // An unknown id costs nothing, so a stale cart line never breaks the total.
 export function priceOf(productId: number): number {
-  return products.find((product) => product.id === productId)?.price ?? 0
+  return productOf(productId)?.price ?? 0
 }

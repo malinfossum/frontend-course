@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 import { money } from '@/cart/money'
-import { products } from '@/cart/products'
+import { priceOf, productOf } from '@/cart/products'
 import { useCartStore } from '@/stores/cartStore'
 
 const cart = useCartStore()
@@ -9,16 +9,29 @@ const cart = useCartStore()
 // Reads the shared items; every change below goes through an action.
 const lines = computed(() =>
   cart.items.map((item) => {
-    const product = products.find((product) => product.id === item.productId)
-    return { ...item, name: product?.name ?? 'Unknown product', price: product?.price ?? 0 }
+    const name = productOf(item.productId)?.name ?? 'Unknown product'
+    return { ...item, name, price: priceOf(item.productId) }
   }),
 )
+
+const list = useTemplateRef<HTMLUListElement>('list')
+const empty = useTemplateRef<HTMLParagraphElement>('empty')
+
+// Removing a line also removes the button that had focus, and focus would
+// fall to <body>. Put it back inside the cart: on the list, or on the empty
+// message once the last line is gone.
+async function keepFocus(change: () => void): Promise<void> {
+  change()
+  await nextTick()
+  if (document.activeElement && document.activeElement !== document.body) return
+  ;(list.value ?? empty.value)?.focus()
+}
 </script>
 
 <template>
-  <p v-if="lines.length === 0" class="empty">The cart is empty.</p>
+  <p v-if="lines.length === 0" ref="empty" class="empty" tabindex="-1">The cart is empty.</p>
   <template v-else>
-    <ul class="rows">
+    <ul ref="list" class="rows" aria-label="Cart lines" tabindex="-1">
       <li v-for="line in lines" :key="line.productId" class="row">
         <span>
           <span class="name">{{ line.name }}</span>
@@ -28,7 +41,7 @@ const lines = computed(() =>
           <button
             type="button"
             :aria-label="'One fewer ' + line.name"
-            @click="cart.changeQuantity(line.productId, -1)"
+            @click="keepFocus(() => cart.changeQuantity(line.productId, -1))"
           >
             −
           </button>
@@ -43,14 +56,14 @@ const lines = computed(() =>
           <button
             type="button"
             :aria-label="'Remove ' + line.name"
-            @click="cart.removeProduct(line.productId)"
+            @click="keepFocus(() => cart.removeProduct(line.productId))"
           >
             Remove
           </button>
         </span>
       </li>
     </ul>
-    <button type="button" class="clear" @click="cart.clearCart()">Empty the cart</button>
+    <button type="button" class="clear" @click="keepFocus(cart.clearCart)">Empty the cart</button>
   </template>
 </template>
 
