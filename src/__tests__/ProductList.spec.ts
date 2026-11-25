@@ -4,7 +4,7 @@ import { createPinia, type Pinia } from 'pinia'
 import { useCartStore } from '@/stores/cartStore'
 import ProductList from '@/components/ProductList.vue'
 
-// Product ids from cart/products.ts: 1 Notebook 89 kr, 2 Thermo mug 199 kr.
+// Product ids used here, from cart/products.ts: 1 Notebook 89 kr, 2 Thermo mug 199 kr.
 let pinia: Pinia
 let wrapper: VueWrapper | undefined
 

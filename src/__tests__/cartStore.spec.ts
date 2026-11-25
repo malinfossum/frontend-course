@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useCartStore } from '@/stores/cartStore'
 
-// Product ids from cart/products.ts: 1 Notebook 89 kr, 2 Thermo mug 199 kr.
+// Product ids used here, from cart/products.ts: 1 Notebook 89 kr, 2 Thermo mug 199 kr.
 describe('cart store', () => {
   // A new Pinia per test gives a new store, so no test leaks into the next.
   beforeEach(() => {
@@ -21,6 +21,16 @@ describe('cart store', () => {
     cart.addProduct(2)
     expect(cart.itemCount).toBe(2)
     expect(cart.items.find((item) => item.productId === 2)).toEqual({ productId: 2, quantity: 1 })
+  })
+
+  // The + and − buttons in CartList: the line stays while the quantity is above zero.
+  it('raises and lowers the quantity of a line that stays', () => {
+    const cart = useCartStore()
+    cart.changeQuantity(1, 1)
+    expect(cart.items).toEqual([{ productId: 1, quantity: 2 }])
+
+    cart.changeQuantity(1, -1)
+    expect(cart.items).toEqual([{ productId: 1, quantity: 1 }])
   })
 
   it('removes a line when its quantity drops to zero', () => {
