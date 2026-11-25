@@ -1,20 +1,23 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, nextTick, type EffectScope } from 'vue'
 import { createMemoryStorage } from '@/draft/memoryStorage'
 import { useDraft, type DraftStorage } from '@/draft/useDraft'
 
-// No component, no DOM: the storage is a small object the test controls.
-// A watcher made outside a component is not stopped for us, so each test
-// runs useDraft inside an effect scope and stops it afterwards.
-let scope: EffectScope | undefined
+// No component, no DOM: the node environment above has no window, so this
+// file fails if useDraft ever reaches for localStorage itself. The storage
+// is a small object the test controls.
+// A watcher made outside a component is not stopped for us, so every draft
+// runs inside an effect scope, and each scope is stopped after the test.
+const scopes: EffectScope[] = []
 
 afterEach(() => {
-  scope?.stop()
-  scope = undefined
+  scopes.splice(0).forEach((scope) => scope.stop())
 })
 
 function draftIn(storage: DraftStorage) {
-  scope = effectScope()
+  const scope = effectScope()
+  scopes.push(scope)
   return scope.run(() => useDraft('draft', storage))!
 }
 
