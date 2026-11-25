@@ -17,7 +17,7 @@ const refusing: DraftStorage = {
 describe('withFallback', () => {
   it('passes reads and writes through to a storage that works', () => {
     const inner = createMemoryStorage()
-    const onFailure = vi.fn()
+    const onFailure = vi.fn<() => void>()
     const storage = withFallback(() => inner, onFailure)
 
     storage.setItem('draft', 'Hello')
@@ -28,7 +28,7 @@ describe('withFallback', () => {
   })
 
   it('falls back to memory when the storage cannot be opened', () => {
-    const onFailure = vi.fn()
+    const onFailure = vi.fn<() => void>()
     const storage = withFallback(() => {
       throw new Error('SecurityError')
     }, onFailure)
@@ -40,7 +40,7 @@ describe('withFallback', () => {
   })
 
   it('falls back to memory when the storage refuses on first use', () => {
-    const onFailure = vi.fn()
+    const onFailure = vi.fn<() => void>()
     const storage = withFallback(() => refusing, onFailure)
 
     storage.setItem('draft', 'Hello')
@@ -51,7 +51,7 @@ describe('withFallback', () => {
 
   it('reports a write the storage refuses later, without throwing', () => {
     const inner = createMemoryStorage()
-    const onFailure = vi.fn()
+    const onFailure = vi.fn<() => void>()
     const storage = withFallback(() => inner, onFailure)
     // Opening worked; now the quota is full.
     inner.setItem = refusing.setItem
