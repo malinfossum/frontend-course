@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import AppBox from './components/AppBox.vue'
 import AppCounter from './components/AppCounter.vue'
 import AppModal from './components/AppModal.vue'
+import DraftNote from './components/DraftNote.vue'
 import ShopCart from './components/ShopCart.vue'
 import TodoList from './components/TodoList.vue'
 
@@ -21,6 +22,7 @@ const isAboutOpen = ref(false)
       <AppBox><AppCounter /></AppBox>
       <AppBox><TodoList /></AppBox>
       <AppBox><ShopCart /></AppBox>
+      <AppBox><DraftNote /></AppBox>
     </div>
 
     <!-- No #actions here, so AppModal shows its fallback OK button. -->
