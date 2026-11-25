@@ -33,3 +33,4 @@ npm run dev
 | --- | --- |
 | Monday | Pinia: a working cart whose components all changed one shared `reactive()` object moves into a setup store (`useCartStore`) with state, getters and actions. Components read the store and change it only through actions. Store tests cover the task's check list |
 | Tuesday | Testing the cart: store tests call actions and read getters with no component, `CartSummary` is mounted with a real Pinia and follows store changes, and a click on an Add button in `ProductList` is checked in the store |
+| Thursday | Swapping a dependency: `useDraft` saves a text draft through a small `DraftStorage` contract instead of calling `localStorage` itself. `DraftNote` hands it the browser's storage, and the tests hand it an in-memory store from a factory, with no DOM needed |

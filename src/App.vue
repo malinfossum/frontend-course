@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import AppBox from './components/AppBox.vue'
 import AppCounter from './components/AppCounter.vue'
 import AppModal from './components/AppModal.vue'
+import DraftNote from './components/DraftNote.vue'
 import ShopCart from './components/ShopCart.vue'
 import TodoList from './components/TodoList.vue'
 
@@ -21,6 +22,7 @@ const isAboutOpen = ref(false)
       <AppBox><AppCounter /></AppBox>
       <AppBox><TodoList /></AppBox>
       <AppBox><ShopCart /></AppBox>
+      <AppBox><DraftNote /></AppBox>
     </div>
 
     <!-- No #actions here, so AppModal shows its fallback OK button. -->
@@ -53,6 +55,7 @@ body {
 /* Base controls live here, not in each component: scoped CSS stops at a
    child component's root, so TodoForm and TodoItem would never see it. */
 input:not([type='checkbox']),
+textarea,
 button {
   min-width: 44px;
   min-height: 44px;
