@@ -9,22 +9,49 @@ describe('cart store', () => {
     setActivePinia(createPinia())
   })
 
-  it('walks the check list from the task sheet', () => {
+  // One behavior per test: when one goes red, the others still report.
+  it('starts with one notebook at 89 kr', () => {
     const cart = useCartStore()
-    expect([cart.itemCount, cart.totalPrice]).toEqual([1, 89])
+    expect(cart.itemCount).toBe(1)
+    expect(cart.totalPrice).toBe(89)
+  })
 
+  it('adds a new product as its own line with quantity 1', () => {
+    const cart = useCartStore()
     cart.addProduct(2)
-    expect([cart.itemCount, cart.totalPrice]).toEqual([2, 288])
+    expect(cart.itemCount).toBe(2)
+    expect(cart.items.find((item) => item.productId === 2)).toEqual({ productId: 2, quantity: 1 })
+  })
 
-    cart.changeQuantity(2, 1)
-    expect([cart.itemCount, cart.totalPrice]).toEqual([3, 487])
-
+  it('removes a line when its quantity drops to zero', () => {
+    const cart = useCartStore()
     cart.changeQuantity(1, -1)
-    expect(cart.items.some((item) => item.productId === 1)).toBe(false)
-    expect([cart.itemCount, cart.totalPrice]).toEqual([2, 398])
+    expect(cart.items).toEqual([])
+    expect(cart.itemCount).toBe(0)
+  })
 
+  it('counts every item and prices each line by its quantity', () => {
+    const cart = useCartStore()
+    cart.addProduct(2)
+    cart.addProduct(2)
+    expect(cart.itemCount).toBe(3)
+    expect(cart.totalPrice).toBe(487)
+  })
+
+  it('leaves a removed line out of the total', () => {
+    const cart = useCartStore()
+    cart.addProduct(2)
+    cart.addProduct(2)
+    cart.removeProduct(1)
+    expect(cart.totalPrice).toBe(398)
+  })
+
+  it('empties the cart', () => {
+    const cart = useCartStore()
+    cart.addProduct(2)
     cart.clearCart()
-    expect([cart.itemCount, cart.totalPrice]).toEqual([0, 0])
+    expect(cart.items).toEqual([])
+    expect(cart.totalPrice).toBe(0)
   })
 
   it('adds one more to an existing line instead of a second line', () => {
