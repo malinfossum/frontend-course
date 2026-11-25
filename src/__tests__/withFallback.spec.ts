@@ -49,14 +49,37 @@ describe('withFallback', () => {
     expect(onFailure).toHaveBeenCalled()
   })
 
-  it('reports a write the storage refuses later, without throwing', () => {
+  it('moves to memory for good when a write is refused later', () => {
     const inner = createMemoryStorage()
     const onFailure = vi.fn<() => void>()
     const storage = withFallback(() => inner, onFailure)
+    const write = inner.setItem
     // Opening worked; now the quota is full.
     inner.setItem = refusing.setItem
 
     expect(() => storage.setItem('draft', 'Hello')).not.toThrow()
+    // The quota frees up again, but we stay in memory.
+    inner.setItem = write
+    storage.setItem('draft', 'Hello again')
+
+    expect(inner.getItem('draft')).toBe(null)
+    expect(storage.getItem('draft')).toBe('Hello again')
+    expect(onFailure).toHaveBeenCalledOnce()
+  })
+
+  it('never overwrites a saved draft after a read is refused', () => {
+    const inner = createMemoryStorage()
+    inner.setItem('draft', 'Saved draft')
+    const onFailure = vi.fn<() => void>()
+    const storage = withFallback(() => inner, onFailure)
+    const read = inner.getItem
+    inner.getItem = refusing.getItem
+
+    expect(storage.getItem('draft')).toBe(null)
+    storage.setItem('draft', 'x')
+
+    inner.getItem = read
+    expect(inner.getItem('draft')).toBe('Saved draft')
     expect(onFailure).toHaveBeenCalledOnce()
   })
 })

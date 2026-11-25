@@ -55,6 +55,7 @@ body {
 /* Base controls live here, not in each component: scoped CSS stops at a
    child component's root, so TodoForm and TodoItem would never see it. */
 input:not([type='checkbox']),
+textarea,
 button {
   min-width: 44px;
   min-height: 44px;

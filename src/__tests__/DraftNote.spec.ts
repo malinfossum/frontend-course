@@ -43,6 +43,17 @@ describe('DraftNote', () => {
     })
     const view = mountNote()
     await view.get('textarea').setValue('Plan for Friday')
-    expect(view.get('.hint').text()).toContain('does not let the page save')
+    expect(view.get('.hint').text()).toContain('not saving the draft')
+  })
+
+  it('warns at once and still works when storage is blocked from the start', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    const view = mountNote()
+    expect(view.get('.hint').text()).toContain('not saving the draft')
+
+    await view.get('textarea').setValue('Still here')
+    expect(view.get<HTMLTextAreaElement>('textarea').element.value).toBe('Still here')
   })
 })

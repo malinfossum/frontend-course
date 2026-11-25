@@ -28,7 +28,8 @@ const hintId = useId()
     <textarea :id="textId" v-model="draft" rows="6" :aria-describedby="hintId"></textarea>
     <p :id="hintId" class="hint" role="status">
       <template v-if="saveFailed">
-        This browser does not let the page save. The draft is gone when you close the tab.
+        This browser is not saving the draft. Copy the text before you close the tab, or the
+        latest changes are lost.
       </template>
       <template v-else>Saved in this browser as you type. Reload the page and it is still here.</template>
     </p>
@@ -45,13 +46,10 @@ label {
   font-weight: 600;
 }
 
+/* Border, radius and font come from the base control rule in App.vue. */
 textarea {
   width: 100%;
-  min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-  border-radius: 0.375rem;
-  font: inherit;
   resize: vertical;
 }
 

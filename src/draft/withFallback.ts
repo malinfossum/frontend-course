@@ -6,33 +6,33 @@ import type { DraftStorage } from './useDraft'
 // draft lives on in memory for this tab, and onFailure lets the view say so.
 // useDraft never knows any of this happened.
 export function withFallback(open: () => DraftStorage, onFailure: () => void): DraftStorage {
-  let storage: DraftStorage
+  const memory = createMemoryStorage()
+  let current = memory
+
   try {
-    storage = open()
+    current = open()
     // Blocked storage can throw on first use, not only on access.
-    storage.getItem('')
+    current.getItem('')
   } catch {
+    current = memory
     onFailure()
-    return createMemoryStorage()
   }
 
-  // Opened fine, but a later call can still fail (a full quota). The text is
-  // still in useDraft's ref, so reporting the failure is enough.
+  // After the first failure we stay in memory for good. Going back to the
+  // browser's storage could overwrite a saved draft that we failed to read.
+  // Memory never throws, so onFailure runs at most once.
+  function attempt<T>(call: (storage: DraftStorage) => T): T {
+    try {
+      return call(current)
+    } catch {
+      current = memory
+      onFailure()
+      return call(memory)
+    }
+  }
+
   return {
-    getItem(key) {
-      try {
-        return storage.getItem(key)
-      } catch {
-        onFailure()
-        return null
-      }
-    },
-    setItem(key, value) {
-      try {
-        storage.setItem(key, value)
-      } catch {
-        onFailure()
-      }
-    },
+    getItem: (key) => attempt((storage) => storage.getItem(key)),
+    setItem: (key, value) => attempt((storage) => storage.setItem(key, value)),
   }
 }
