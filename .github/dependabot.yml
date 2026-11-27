@@ -33,12 +33,19 @@ updates:
       npm-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
-    # typescript-eslint stops on TS 7.0 and plans support from TS 7.1
-    # (typescript-eslint/typescript-eslint#10940). vue-tsc breaks on TS 7.0
-    # too: it loads typescript/lib/tsc, which TS 7.0 no longer exports, so
-    # type-check and build fail. Skip 7.0.x so the next TypeScript PR is 7.1.
-    # If that one is still red, check both tools: typescript-eslint may need
-    # TS 7 side by side with TS 6 instead of a plain bump. Drop this
+    # TypeScript 7.0 breaks two tools here. typescript-eslint has no TS 7
+    # support yet (typescript-eslint/typescript-eslint#10940). vue-tsc can't
+    # run on TS 7 at all: it needs the classic TypeScript API, which TS 7
+    # dropped. Skip 7.0.x so the next TypeScript PR is 7.1.
+    # The 7.1 PR is a migration, not a plain bump. Vue Language Tools v4
+    # (vuejs/language-tools#6170) removes vue-tsc, and TypeScript's own tsc
+    # checks .vue files through @vue/content-mapper instead:
+    # - swap vue-tsc for @vue/content-mapper in devDependencies
+    # - type-check and typecheck scripts become tsc --runExternalCode
+    # - Vue options move to contentMappers[].options in tsconfig
+    # - the Vue - Official VS Code extension needs v4 too
+    # Wait for stable TS 7.1 and Vue v4 before merging it, and check that
+    # typescript-eslint supports 7.1 first, or lint stays red. Drop this
     # block once TypeScript 7 is merged.
     ignore:
       - dependency-name: typescript
