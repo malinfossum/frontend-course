@@ -34,3 +34,11 @@ npm run dev
 | Monday | Pinia: a working cart whose components all changed one shared `reactive()` object moves into a setup store (`useCartStore`) with state, getters and actions. Components read the store and change it only through actions. Store tests cover the task's check list |
 | Tuesday | Testing the cart: store tests call actions and read getters with no component, `CartSummary` is mounted with a real Pinia and follows store changes, and a click on an Add button in `ProductList` is checked in the store |
 | Thursday | Swapping a dependency: `useDraft` saves a text draft through a small `DraftStorage` contract instead of calling `localStorage` itself. `DraftNote` hands it the browser's storage, and the tests hand it an in-memory store from a factory, with no DOM needed |
+
+## Week 4: Nuxt
+
+Each project lives in its own folder under `week-4/` with its own `package.json`, so the commands above don't cover it. Run `npm install` and `npm run dev` inside the folder instead.
+
+| Day | Project | Topic |
+| --- | --- | --- |
+| Monday | `nuxt-bokliste` | From Vue to Nuxt: the week 2 book list rebuilt with file-based routing (`app/pages/books/[id].vue`), auto-imports, and its own API in the same project. `GET /api/books` and `PATCH /api/books/:id` keep the books in the server's memory, and the pages read them with `useFetch()`. `requests.http` holds the API calls, including the 404 and 400 cases |

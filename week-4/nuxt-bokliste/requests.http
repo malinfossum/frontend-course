@@ -1,0 +1,20 @@
+### Read every book
+GET http://localhost:3000/api/books
+
+### Mark book 4 as read
+PATCH http://localhost:3000/api/books/4
+Content-Type: application/json
+
+{"read": true}
+
+### Unknown ID gives 404
+PATCH http://localhost:3000/api/books/999
+Content-Type: application/json
+
+{"read": true}
+
+### Invalid read status gives 400
+PATCH http://localhost:3000/api/books/1
+Content-Type: application/json
+
+{"read": "yes"}
