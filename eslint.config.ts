@@ -15,7 +15,8 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  // Each week-N project has its own toolchain (week 4 is Nuxt).
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'week-*/**']),
 
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
