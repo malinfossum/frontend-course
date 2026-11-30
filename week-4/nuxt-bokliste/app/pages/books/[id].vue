@@ -1,7 +1,11 @@
 <script setup lang="ts">
 const route = useRoute()
-const { data: books, refresh } = await useFetch('/api/books')
+const { data: books, error, refresh } = await useFetch('/api/books')
 const book = computed(() => books.value?.find((item) => item.id === route.params.id))
+
+// An unknown ID is a real "not found", also for the server-rendered response.
+const event = useRequestEvent()
+if (event && !error.value && !book.value) setResponseStatus(event, 404)
 
 const saving = ref(false)
 const saveError = ref('')
@@ -15,7 +19,9 @@ async function toggleRead() {
       method: 'PATCH',
       body: { read: !book.value.read },
     })
+    // refresh() never throws: a failed reload ends up in error instead.
     await refresh()
+    if (error.value) saveError.value = 'Lagret, men kunne ikke hente oppdatert status.'
   } catch {
     saveError.value = 'Kunne ikke oppdatere lesestatus.'
   } finally {
@@ -26,7 +32,8 @@ async function toggleRead() {
 
 <template>
   <section>
-    <template v-if="book">
+    <p v-if="error && !book" role="alert">Kunne ikke hente boka.</p>
+    <template v-else-if="book">
       <h2>{{ book.title }}</h2>
       <p>{{ book.read ? 'Lest' : 'Ikke lest' }}</p>
       <button type="button" :disabled="saving" @click="toggleRead">
