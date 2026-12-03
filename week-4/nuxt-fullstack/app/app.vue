@@ -4,6 +4,7 @@
     <nav>
       <NuxtLink to="/" :prefetch="false">Forside</NuxtLink> |
       <NuxtLink to="/books" :prefetch="false">Bøker</NuxtLink> |
+      <NuxtLink to="/books/summary" :prefetch="false">Statistikk</NuxtLink> |
       <NuxtLink to="/experiment" :prefetch="false">Eksperiment</NuxtLink>
     </nav>
     <main>
