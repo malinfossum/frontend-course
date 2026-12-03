@@ -42,3 +42,4 @@ Each project lives in its own folder under `week-4/` with its own `package.json`
 | Day | Project | Topic |
 | --- | --- | --- |
 | Monday | `nuxt-bokliste` | From Vue to Nuxt: the week 2 book list rebuilt with file-based routing (`app/pages/books/[id].vue`), auto-imports, and its own API in the same project. `GET /api/books` and `PATCH /api/books/:id` keep the books in the server's memory, and the pages read them with `useFetch()`. `requests.http` holds the API calls, including the 404 and 400 cases |
+| Thursday | `nuxt-fullstack` | Fullstack Nuxt, starting from the class project: `POST /api/books` validates the title and saves to SQLite (`node:sqlite`, in the git-ignored `data/` folder), so new books survive a restart. `/books/summary` is a report computed from the list by two pure functions in `shared/utils/` (`bookStatistics` and `unreadBooks`), tested with Vitest (`npm test`) without starting Nuxt. Needs Node 24 or later |
