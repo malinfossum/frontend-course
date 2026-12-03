@@ -16,6 +16,8 @@
   },
   "overrides": {
     "minimatch": "^11.0.8",
-    "tar": "^8.0.2"
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
   }
 }
