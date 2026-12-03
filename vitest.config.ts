@@ -8,7 +8,8 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       setupFiles: ['src/__tests__/setup.ts'],
-      exclude: [...configDefaults.exclude, 'e2e/**'],
+      // Each week-N project runs its own tests with its own toolchain (week 4 is Nuxt).
+      exclude: [...configDefaults.exclude, 'e2e/**', 'week-*/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
     },
   }),
