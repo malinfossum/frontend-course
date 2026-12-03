@@ -30,3 +30,9 @@ const unread = computed(() => unreadBooks(books.value ?? []))
         <NuxtLink to="/books">Til boklista</NuxtLink>
     </section>
 </template>
+
+<style scoped>
+dt {
+    font-weight: 700;
+}
+</style>
