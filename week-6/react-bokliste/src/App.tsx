@@ -9,6 +9,7 @@ export default function App() {
   const [onlyUnread, setOnlyUnread] = useState(false)
 
   const readCount = books.filter(book => book.read).length
+  const unreadCount = books.length - readCount
   const visibleBooks = onlyUnread ? books.filter(book => !book.read) : books
 
   function addBook(event: SubmitEvent<HTMLFormElement>) {
@@ -35,14 +36,17 @@ export default function App() {
         </label>
         <button>Legg til bok</button>
       </form>
-      <p>{readCount} av {books.length} bøker lest</p>
+      <p>{readCount} av {books.length} bøker lest. Uleste: {unreadCount}</p>
       <label>
-        <input 
-          type="checkbox" 
-          checked={onlyUnread} 
+        <input
+          type="checkbox"
+          checked={onlyUnread}
           onChange={event => setOnlyUnread(event.target.checked)} />
         Vis bare uleste
-      </label>
+      </label>{' '}
+      <button type="button" onClick={() => setOnlyUnread(false)} disabled={!onlyUnread}>
+        Fjern filteret
+      </button>
       {visibleBooks.length === 0 ? (
         <p>Ingen bøker å vise.</p>
       ) : (
