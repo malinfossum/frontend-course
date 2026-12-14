@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { initialBooks, toggleBookRead } from './books'
 import type { Book } from './books'
@@ -7,6 +7,7 @@ export default function App() {
   const [books, setBooks] = useState(initialBooks)
   const [title, setTitle] = useState('')
   const [onlyUnread, setOnlyUnread] = useState(false)
+  const filterCheckbox = useRef<HTMLInputElement>(null)
 
   const readCount = books.filter(book => book.read).length
   const unreadCount = books.length - readCount
@@ -26,6 +27,13 @@ export default function App() {
     setBooks(toggleBookRead(books, id))
   }
 
+  // The button disables itself, so move focus to the checkbox first.
+  // Otherwise keyboard focus falls back to the top of the page.
+  function clearFilter() {
+    filterCheckbox.current?.focus()
+    setOnlyUnread(false)
+  }
+
   return (
     <main>
       <h1>Bokliste</h1>
@@ -39,12 +47,13 @@ export default function App() {
       <p>{readCount} av {books.length} bøker lest. Uleste: {unreadCount}</p>
       <label>
         <input
+          ref={filterCheckbox}
           type="checkbox"
           checked={onlyUnread}
           onChange={event => setOnlyUnread(event.target.checked)} />
         Vis bare uleste
       </label>{' '}
-      <button type="button" onClick={() => setOnlyUnread(false)} disabled={!onlyUnread}>
+      <button type="button" onClick={clearFilter} disabled={!onlyUnread}>
         Fjern filteret
       </button>
       {visibleBooks.length === 0 ? (
