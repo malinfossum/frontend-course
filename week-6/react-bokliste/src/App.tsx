@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { SubmitEvent } from 'react'
 import { initialBooks, toggleBookRead } from './books'
 import type { Book } from './books'
@@ -25,18 +26,24 @@ export default function App() {
     setTitle('')
   }
 
-  // With the filter on, every visible book is unread, so marking one as read
-  // removes its row. Move focus to the summary first so it does not drop to the top of the page.
+  // When a row disappears, its focused control goes with it and keyboard focus drops
+  // to the top of the page. flushSync updates the DOM right away, so the summary already
+  // shows the new counts when it gets focus, and a screen reader reads the right numbers.
+  function updateAndFocusSummary(nextBooks: readonly Book[]) {
+    flushSync(() => setBooks(nextBooks))
+    summary.current?.focus()
+  }
+
+  // With the filter on, every visible book is unread, so marking one as read removes its row.
   function toggleRead(id: string) {
-    if (onlyUnread) summary.current?.focus()
-    setBooks(toggleBookRead(books, id))
+    const nextBooks = toggleBookRead(books, id)
+    if (onlyUnread) updateAndFocusSummary(nextBooks)
+    else setBooks(nextBooks)
   }
 
   // A new array instead of changing the old one, so React sees a new reference.
-  // The row disappears, so focus moves to the summary for the same reason as above.
   function deleteBook(id: string) {
-    summary.current?.focus()
-    setBooks(books.filter(book => book.id !== id))
+    updateAndFocusSummary(books.filter(book => book.id !== id))
   }
 
   // The button disables itself, so move focus to the checkbox first.
