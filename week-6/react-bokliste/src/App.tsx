@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { SubmitEvent } from 'react'
 import { initialBooks, toggleBookRead } from './books'
 import type { Book } from './books'
+import { BookRow } from './BookRow'
 
 export default function App() {
   const [books, setBooks] = useState(initialBooks)
   const [title, setTitle] = useState('')
   const [onlyUnread, setOnlyUnread] = useState(false)
   const filterCheckbox = useRef<HTMLInputElement>(null)
+  const summary = useRef<HTMLParagraphElement>(null)
 
   const readCount = books.filter(book => book.read).length
   const unreadCount = books.length - readCount
@@ -23,8 +26,24 @@ export default function App() {
     setTitle('')
   }
 
+  // When a row disappears, its focused control goes with it and keyboard focus drops
+  // to the top of the page. flushSync updates the DOM right away, so the summary already
+  // shows the new counts when it gets focus, and a screen reader reads the right numbers.
+  function updateAndFocusSummary(nextBooks: readonly Book[]) {
+    flushSync(() => setBooks(nextBooks))
+    summary.current?.focus()
+  }
+
+  // With the filter on, every visible book is unread, so marking one as read removes its row.
   function toggleRead(id: string) {
-    setBooks(toggleBookRead(books, id))
+    const nextBooks = toggleBookRead(books, id)
+    if (onlyUnread) updateAndFocusSummary(nextBooks)
+    else setBooks(nextBooks)
+  }
+
+  // A new array instead of changing the old one, so React sees a new reference.
+  function deleteBook(id: string) {
+    updateAndFocusSummary(books.filter(book => book.id !== id))
   }
 
   // The button disables itself, so move focus to the checkbox first.
@@ -44,7 +63,7 @@ export default function App() {
         </label>
         <button>Legg til bok</button>
       </form>
-      <p>{readCount} av {books.length} bøker lest. Uleste: {unreadCount}</p>
+      <p ref={summary} tabIndex={-1}>{readCount} av {books.length} bøker lest. Uleste: {unreadCount}</p>
       <label>
         <input
           ref={filterCheckbox}
@@ -61,18 +80,7 @@ export default function App() {
       ) : (
         <ul>
           {visibleBooks.map(book => (
-            <li key={book.id}>
-              {book.title}{' '}
-              <label>
-                <input
-                  type="checkbox"
-                  checked={book.read}
-                  onChange={() => toggleRead(book.id)}
-                  aria-label={`Lest: ${book.title}`}
-                />
-                Lest
-              </label>
-            </li>
+            <BookRow key={book.id} book={book} onToggleRead={toggleRead} onDelete={deleteBook} />
           ))}
         </ul>
       )}
