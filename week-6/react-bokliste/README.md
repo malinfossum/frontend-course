@@ -22,7 +22,7 @@ npm test
 - `src/BookRow.tsx` får boka inn som prop, lenker til bokas side og sender bokas ID tilbake gjennom `onToggleRead` og `onDelete`. Raden har ingen egen state.
 - Når en rad forsvinner (sletting, eller «Lest» med filteret på), flytter listesiden fokus til teksten med antall bøker. Ellers havner tastaturfokus øverst på siden. `flushSync` oppdaterer DOM før fokus flyttes, så en skjermleser leser de nye tallene.
 - `src/BookPage.tsx` leser ID-en med `useParams()` og slår opp boka i lista. `/books/99` passer også rutemønsteret, så det er oppslaget som avgjør om boka finnes.
-- `src/usePageHeading.ts` flytter fokus til overskriften når en side vises. Lenken som ble klikket finnes ikke lenger, og uten dette havner tastaturfokus øverst i dokumentet.
+- `src/usePageHeading.ts` flytter fokus til overskriften når en lenke i appen bytter side. Lenken som ble klikket finnes ikke lenger, og uten dette havner tastaturfokus øverst i dokumentet. Ved første lasting, F5 og nettleserens tilbake- og frem-knapper får nettleseren styre fokus og scroll, som på en vanlig nettside. Hver side setter også sin egen fanetittel med React 19s `<title>`.
 - `test/booksReducer.test.mjs` tester reduceren med `node --test`, uten React og uten testbibliotek. Én test kjører en hel liste med handlinger gjennom `reduce`, som `actions.reduce(update, 0)` i klassens Clicker.
 
 Sammenlign med boklista i [Nuxt-boklista fra uke 4](../../week-4/nuxt-bokliste/app/pages/books/index.vue), der Vue bruker `v-if` og `v-for` i en template.

@@ -60,6 +60,7 @@ export function BooksPage({ books, onlyUnread, onOnlyUnreadChange, onAdd, onTogg
 
   return (
     <>
+      <title>Bokliste</title>
       <h1 ref={heading} tabIndex={-1}>Bokliste</h1>
       <form onSubmit={submit}>
         <label>

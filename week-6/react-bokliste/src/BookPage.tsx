@@ -17,6 +17,7 @@ export function BookPage({ books, onToggleRead }: BookPageProps) {
   if (!book) {
     return (
       <>
+        <title>Fant ikke boka | Bokliste</title>
         <h1 ref={heading} tabIndex={-1}>Fant ikke boka</h1>
         <p><Link to="/">Tilbake til boklista</Link></p>
       </>
@@ -25,6 +26,7 @@ export function BookPage({ books, onToggleRead }: BookPageProps) {
 
   return (
     <>
+      <title>{`${book.title} | Bokliste`}</title>
       <h1 ref={heading} tabIndex={-1}>{book.title}</h1>
       <p role="status">Status: {book.read ? 'Lest' : 'Ulest'}</p>
       <button type="button" onClick={() => onToggleRead(book.id)}>
