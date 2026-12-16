@@ -1,89 +1,51 @@
-import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import type { SubmitEvent } from 'react'
-import { initialBooks, toggleBookRead } from './books'
-import type { Book } from './books'
-import { BookRow } from './BookRow'
+import { useReducer, useState } from 'react'
+import { NavLink, Route, Routes } from 'react-router'
+import { booksReducer, initialBooks } from './books'
+import { BooksPage } from './BooksPage'
+import { BookPage } from './BookPage'
+import { NotFoundPage } from './NotFoundPage'
 
+// App is the nearest common parent of both pages, so it owns the list and the filter.
+// A Link swaps only the page inside Routes, so both survive navigation. F5 starts over.
 export default function App() {
-  const [books, setBooks] = useState(initialBooks)
-  const [title, setTitle] = useState('')
+  const [books, dispatch] = useReducer(booksReducer, initialBooks)
   const [onlyUnread, setOnlyUnread] = useState(false)
-  const filterCheckbox = useRef<HTMLInputElement>(null)
-  const summary = useRef<HTMLParagraphElement>(null)
 
-  const readCount = books.filter(book => book.read).length
-  const unreadCount = books.length - readCount
-  const visibleBooks = onlyUnread ? books.filter(book => !book.read) : books
-
-  function addBook(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const cleanTitle = title.trim()
-    if (!cleanTitle) return
-
-    const newBook: Book = { id: crypto.randomUUID(), title: cleanTitle, read: false }
-    setBooks([...books, newBook])
-    setTitle('')
+  // The ID is made here, not in the reducer, so the reducer stays a pure function.
+  function addBook(title: string) {
+    dispatch({ type: 'add', book: { id: crypto.randomUUID(), title, read: false } })
   }
 
-  // When a row disappears, its focused control goes with it and keyboard focus drops
-  // to the top of the page. flushSync updates the DOM right away, so the summary already
-  // shows the new counts when it gets focus, and a screen reader reads the right numbers.
-  function updateAndFocusSummary(nextBooks: readonly Book[]) {
-    flushSync(() => setBooks(nextBooks))
-    summary.current?.focus()
-  }
-
-  // With the filter on, every visible book is unread, so marking one as read removes its row.
   function toggleRead(id: string) {
-    const nextBooks = toggleBookRead(books, id)
-    if (onlyUnread) updateAndFocusSummary(nextBooks)
-    else setBooks(nextBooks)
+    dispatch({ type: 'toggleRead', id })
   }
 
-  // A new array instead of changing the old one, so React sees a new reference.
   function deleteBook(id: string) {
-    updateAndFocusSummary(books.filter(book => book.id !== id))
-  }
-
-  // The button disables itself, so move focus to the checkbox first.
-  // Otherwise keyboard focus falls back to the top of the page.
-  function clearFilter() {
-    filterCheckbox.current?.focus()
-    setOnlyUnread(false)
+    dispatch({ type: 'delete', id })
   }
 
   return (
-    <main>
-      <h1>Bokliste</h1>
-      <form onSubmit={addBook}>
-        <label>
-          Tittel
-          <input type="text" value={title} onChange={event => setTitle(event.target.value)} required />
-        </label>
-        <button>Legg til bok</button>
-      </form>
-      <p ref={summary} tabIndex={-1}>{readCount} av {books.length} bøker lest. Uleste: {unreadCount}</p>
-      <label>
-        <input
-          ref={filterCheckbox}
-          type="checkbox"
-          checked={onlyUnread}
-          onChange={event => setOnlyUnread(event.target.checked)} />
-        Vis bare uleste
-      </label>{' '}
-      <button type="button" onClick={clearFilter} disabled={!onlyUnread}>
-        Fjern filteret
-      </button>
-      {visibleBooks.length === 0 ? (
-        <p>Ingen bøker å vise.</p>
-      ) : (
-        <ul>
-          {visibleBooks.map(book => (
-            <BookRow key={book.id} book={book} onToggleRead={toggleRead} onDelete={deleteBook} />
-          ))}
-        </ul>
-      )}
-    </main>
+    <>
+      <nav aria-label="Hovedmeny">
+        <NavLink to="/" end>Boklista</NavLink>
+      </nav>
+      <main>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <BooksPage
+                books={books}
+                onlyUnread={onlyUnread}
+                onOnlyUnreadChange={setOnlyUnread}
+                onAdd={addBook}
+                onToggleRead={toggleRead}
+                onDelete={deleteBook} />
+            } />
+          <Route path="/books/:id" element={<BookPage books={books} onToggleRead={toggleRead} />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </>
   )
 }
