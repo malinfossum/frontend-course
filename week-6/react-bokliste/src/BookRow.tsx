@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Book } from './books'
 
 type BookRowProps = {
@@ -10,7 +11,7 @@ type BookRowProps = {
 export function BookRow({ book, onToggleRead, onDelete }: BookRowProps) {
   return (
     <li>
-      {book.title}{' '}
+      <Link to={`/books/${book.id}`}>{book.title}</Link>{' '}
       <label>
         <input
           type="checkbox"
