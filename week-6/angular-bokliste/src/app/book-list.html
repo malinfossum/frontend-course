@@ -1,0 +1,38 @@
+<h2>Bokliste</h2>
+<!-- #titleInput gir oss selve feltet. $event er skjemahendelsen. -->
+<form (submit)="addBook($event, titleInput)">
+  <label>
+    Tittel
+    <input #titleInput type="text" required />
+  </label>
+  <button>Legg til bok</button>
+</form>
+<!-- Vi sender ingen bøker som input. Hvordan får reading-summary.ts tak i dem? -->
+<app-reading-summary />
+<label>
+  <!-- [checked] leser fra signalet. (change) skriver brukerens valg tilbake. -->
+  <input #filter type="checkbox" [checked]="onlyUnread()" (change)="onlyUnread.set(filter.checked)" />
+  Vis bare uleste
+</label>
+@if (visibleBooks().length === 0) {
+  <p>Ingen bøker å vise.</p>
+} @else {
+  <ul>
+    <!-- track book.id lar Angular kjenne igjen radene etter filtrering. -->
+    @for (book of visibleBooks(); track book.id) {
+      <li>
+        {{ book.title }}
+        <label>
+          <!-- Følg toggleRead i books.service.ts. Hva skjer med raden hvis filteret er på? -->
+          <input
+            type="checkbox"
+            [checked]="book.read"
+            (change)="library.toggleRead(book.id)"
+            [attr.aria-label]="'Lest: ' + book.title"
+          />
+          Lest
+        </label>
+      </li>
+    }
+  </ul>
+}
