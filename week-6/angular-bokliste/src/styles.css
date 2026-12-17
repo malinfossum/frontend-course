@@ -31,6 +31,10 @@ fieldset {
   margin-block: 1rem;
 }
 
+legend {
+  font-weight: 600;
+}
+
 fieldset label + label {
   margin-inline-start: 1rem;
 }

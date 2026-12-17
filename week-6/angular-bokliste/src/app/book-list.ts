@@ -34,15 +34,19 @@ export class BookList {
   );
 
   // Se #titleInput i book-list.html. Vi tømmer feltet bare når boka ble lagt til.
+  // A new book starts unread, so with «Leste» chosen it would be added out of
+  // sight. The filter then switches to «Alle», where the new book shows.
   protected addBook(event: Event, titleInput: HTMLInputElement): void {
     event.preventDefault();
-    if (this.library.addBook(titleInput.value)) titleInput.value = '';
+    if (!this.library.addBook(titleInput.value)) return;
+    titleInput.value = '';
+    if (this.filter() === 'read') this.filter.set('all');
   }
 
   // With «Uleste» or «Leste» chosen, the row disappears when its read status
   // changes, and the focused checkbox goes with it. Focus then moves to the
   // summary, after Angular has updated the DOM, so a screen reader reads the
-  // new counts and a keyboard user does not land at the top of the page.
+  // new counts and keyboard focus is not lost to the top of the document.
   protected toggleRead(book: Book): void {
     this.library.toggleRead(book.id);
     const stillVisible = this.visibleBooks().some(visible => visible.id === book.id);

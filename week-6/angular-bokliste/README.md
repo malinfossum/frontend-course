@@ -25,6 +25,7 @@ Torsdagsoppgaven bytter avkrysningsboksen «Vis bare uleste» ut med tre radiokn
 - Filteret er ett signal, `filter`, med verdien `'all'`, `'unread'` eller `'read'`. Det ligger fortsatt lokalt i `BookList`, og bokdataene blir i `BooksService`.
 - `visibleBooks` kaller `filterBooks` i `books.ts`. Radioknappene står i en `fieldset` med `legend`, så en skjermleser leser «Vis» foran hvert valg. Piltastene flytter mellom valgene.
 - Hvert valg har sin egen tommelding, for eksempel «Ingen leste bøker.».
+- En ny bok er ulest. Legger du til en bok med «Leste» valgt, bytter filteret til «Alle», ellers ville boka blitt lagt til uten å vises.
 - Sammendraget leser hele lista fra tjenesten. Velg «Leste» og fjern haken på en bok: raden forsvinner, men sammendraget teller fortsatt alle bøkene.
 - Når raden forsvinner, forsvinner også avkrysningsboksen som hadde fokus. Derfor flytter `toggleRead` fokus til sammendraget med `afterNextRender`, altså etter at Angular har oppdatert siden. En skjermleser leser da de nye tallene. Med «Alle» blir raden stående, og fokus blir der det var.
 - `test/filterBooks.test.mjs` tester `filterBooks` med `node --test`, uten Angular og uten testbibliotek.
