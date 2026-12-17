@@ -7,15 +7,27 @@
   </label>
   <button>Legg til bok</button>
 </form>
-<!-- Vi sender ingen bøker som input. Hvordan får reading-summary.ts tak i dem? -->
-<app-reading-summary />
-<label>
+<!-- Vi sender ingen bøker som input. Hvordan får reading-summary.ts tak i dem?
+     tabindex="-1" lets book-list.ts move focus here when a row disappears. -->
+<app-reading-summary #summary tabindex="-1" />
+<fieldset>
+  <legend>Vis</legend>
   <!-- [checked] leser fra signalet. (change) skriver brukerens valg tilbake. -->
-  <input #filter type="checkbox" [checked]="onlyUnread()" (change)="onlyUnread.set(filter.checked)" />
-  Vis bare uleste
-</label>
+  @for (option of filterOptions; track option.value) {
+    <label>
+      <input
+        type="radio"
+        name="book-filter"
+        [value]="option.value"
+        [checked]="filter() === option.value"
+        (change)="filter.set(option.value)"
+      />
+      {{ option.label }}
+    </label>
+  }
+</fieldset>
 @if (visibleBooks().length === 0) {
-  <p>Ingen bøker å vise.</p>
+  <p>{{ emptyText() }}</p>
 } @else {
   <ul>
     <!-- track book.id lar Angular kjenne igjen radene etter filtrering. -->
@@ -23,11 +35,11 @@
       <li>
         {{ book.title }}
         <label>
-          <!-- Følg toggleRead i books.service.ts. Hva skjer med raden hvis filteret er på? -->
+          <!-- Følg toggleRead i book-list.ts. Hva skjer med raden hvis filteret er på? -->
           <input
             type="checkbox"
             [checked]="book.read"
-            (change)="library.toggleRead(book.id)"
+            (change)="toggleRead(book)"
             [attr.aria-label]="'Lest: ' + book.title"
           />
           Lest

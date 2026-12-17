@@ -1,6 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { type Book, type BookFilter, filterBooks } from './books';
 import { BooksService } from './books.service';
 import { ReadingSummary } from './reading-summary';
+
+type FilterOption = Readonly<{ value: BookFilter; label: string; empty: string }>;
 
 @Component({
   selector: 'app-book-list',
@@ -11,17 +14,40 @@ export class BookList {
   // inject ber Angular finne BooksService. Se books.service.ts for dataene.
   // BookList bestemmer selv hvilke av disse bøkene som skal vises.
   protected readonly library = inject(BooksService);
-  protected readonly onlyUnread = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly summary = viewChild.required('summary', { read: ElementRef<HTMLElement> });
+
+  // One choice out of three, so radio buttons. Each choice has its own empty message.
+  protected readonly filterOptions: readonly FilterOption[] = [
+    { value: 'all', label: 'Alle', empty: 'Ingen bøker å vise.' },
+    { value: 'unread', label: 'Uleste', empty: 'Ingen uleste bøker.' },
+    { value: 'read', label: 'Leste', empty: 'Ingen leste bøker.' },
+  ];
+  protected readonly filter = signal<BookFilter>('all');
+
   // computed følger signalene vi leser. Både nye bøker og endret filter
   // kan gi en ny visning. Sammenlign med computed i Vue.
-  protected readonly visibleBooks = computed(() => {
-    const books = this.library.books();
-    return this.onlyUnread() ? books.filter(book => !book.read) : books;
-  });
+  // The selection itself is the pure function filterBooks in books.ts.
+  protected readonly visibleBooks = computed(() => filterBooks(this.library.books(), this.filter()));
+  protected readonly emptyText = computed(
+    () => this.filterOptions.find(option => option.value === this.filter())?.empty ?? '',
+  );
 
   // Se #titleInput i book-list.html. Vi tømmer feltet bare når boka ble lagt til.
   protected addBook(event: Event, titleInput: HTMLInputElement): void {
     event.preventDefault();
     if (this.library.addBook(titleInput.value)) titleInput.value = '';
+  }
+
+  // With «Uleste» or «Leste» chosen, the row disappears when its read status
+  // changes, and the focused checkbox goes with it. Focus then moves to the
+  // summary, after Angular has updated the DOM, so a screen reader reads the
+  // new counts and a keyboard user does not land at the top of the page.
+  protected toggleRead(book: Book): void {
+    this.library.toggleRead(book.id);
+    const stillVisible = this.visibleBooks().some(visible => visible.id === book.id);
+    if (!stillVisible) {
+      afterNextRender({ write: () => this.summary().nativeElement.focus() }, { injector: this.injector });
+    }
   }
 }

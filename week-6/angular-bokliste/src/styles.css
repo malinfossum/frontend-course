@@ -22,3 +22,15 @@ input[type="text"] {
   margin-inline: 0.5rem;
   max-width: 100%;
 }
+
+app-reading-summary {
+  display: block;
+}
+
+fieldset {
+  margin-block: 1rem;
+}
+
+fieldset label + label {
+  margin-inline-start: 1rem;
+}
