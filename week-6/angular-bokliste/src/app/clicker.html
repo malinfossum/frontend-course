@@ -1,0 +1,9 @@
+<section [attr.aria-label]="label()">
+  <h3>{{ label() }}</h3>
+  <p>Teller: {{ count() }}</p>
+  <!-- (click) er et vanlig klikk på en knapp. Bare +1 kjører metoden
+       i clicker.ts som også sender hendelsen incremented til App. -->
+  <button (click)="increment()">+1</button>
+  <button (click)="count.set(count() - 1)">-1</button>
+  <button (click)="count.set(0)">Nullstill</button>
+</section>

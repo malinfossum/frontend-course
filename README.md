@@ -44,10 +44,11 @@ Each project lives in its own folder under `week-4/` with its own `package.json`
 | Monday | `nuxt-bokliste` | From Vue to Nuxt: the week 2 book list rebuilt with file-based routing (`app/pages/books/[id].vue`), auto-imports, and its own API in the same project. `GET /api/books` and `PATCH /api/books/:id` keep the books in the server's memory, and the pages read them with `useFetch()`. `requests.http` holds the API calls, including the 404 and 400 cases |
 | Thursday | `nuxt-fullstack` | Fullstack Nuxt, starting from the class project: `POST /api/books` validates the title and saves to SQLite (`node:sqlite`, in the git-ignored `data/` folder), so new books survive a restart. `/books/summary` is a report computed from the list by two pure functions in `shared/utils/` (`bookStatistics` and `unreadBooks`), tested with Vitest (`npm test`) without starting Nuxt. `node:sqlite` needs Node 22.13 or later, and the course uses Node 24 |
 
-## Week 6: React
+## Week 6: React and Angular
 
-Same setup as week 4: each project has its own `package.json` under `week-6/`. Run `npm ci` and `npm run dev` inside the folder. The React projects use TypeScript 7 and Oxlint, as in the class.
+Same setup as week 4: each project has its own `package.json` under `week-6/`. Run `npm ci` and `npm run dev` inside the folder (`npm start` for Angular). The React projects use TypeScript 7 and Oxlint, as in the class. The Angular project keeps TypeScript 6, as the Angular CLI set it up in the class.
 
 | Day | Project | Topic |
 | --- | --- | --- |
 | Monday | `react-bokliste` | From Vue to JSX: the book list in one `App` component, starting from the class project. `useState` holds the books, the title field and the filter. The read and unread counts are computed from that state on every render, with no extra state to keep in sync. A "Fjern filteret" button turns the filter off and is disabled while it is already off, so the checkbox and the button share one piece of state |
+| Thursday | `angular-bokliste` | The same book list in Angular, starting from the class project: standalone components, signals and a `BooksService` that both the list and the summary get with `inject`. My task replaces the "Vis bare uleste" checkbox with three radio buttons (all, unread, read). The selection is a pure function, `filterBooks`, tested with `node --test` (`npm test`) without Angular. The filter stays local to the list, so the summary still counts every book. When a row leaves the filter, focus moves to the summary once Angular has updated the page |

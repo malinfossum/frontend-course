@@ -1,0 +1,15 @@
+<main>
+  <h1>Clicker og bokliste</h1>
+  <section aria-labelledby="clicker-heading">
+    <h2 id="clicker-heading">Clicker</h2>
+    <!-- label går inn i barnet. (incremented) er hendelsen vi lytter til.
+         Følg ett klikk i clicker.ts og clicker.html. -->
+    <app-clicker label="Teller A" (incremented)="countIncrement()" />
+    <app-clicker label="Teller B" (incremented)="countIncrement()" />
+    <p>Samlede +1-klikk: {{ incrementCount() }}</p>
+  </section>
+  <section>
+    <!-- Fortsett i book-list.ts. Hvor henter den bøkene fra? -->
+    <app-book-list />
+  </section>
+</main>
