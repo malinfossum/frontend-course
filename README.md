@@ -1,8 +1,8 @@
 # Frontend Course
 
-My work for the Vue module (Single Page Applications with Vue) of the Fagskole frontend course, which I take as part of GET Prepared at Fagskolen GET Academy. Week 1 is a set of small exercises. From week 2 I build my own project, a visual day planner, instead of the shared class app. Later drills land here when they stand on their own.
+My work for the Vue module (Single Page Applications with Vue) of the Fagskole frontend course, which I took as part of GET Prepared at Fagskolen GET Academy from November to December 2026. Week 1 is a set of small exercises. From week 2 I built my own project, a visual day planner, instead of the shared class app. The drills here are the tasks that stand on their own: Pinia and testing in week 3, Nuxt in week 4, React and Angular in week 6. The module is finished and this repository is archived.
 
-**Stack:** Vue 3 (Composition API, `<script setup>`), Pinia, TypeScript, Vite, Vitest, ESLint + Oxlint.
+**Stack:** Vue 3 (Composition API, `<script setup>`), Pinia, TypeScript, Vite, Vitest, ESLint + Oxlint. Nuxt, React and Angular in their own folders.
 
 ## Setup
 
@@ -51,4 +51,6 @@ Same setup as week 4: each project has its own `package.json` under `week-6/`. R
 | Day | Project | Topic |
 | --- | --- | --- |
 | Monday | `react-bokliste` | From Vue to JSX: the book list in one `App` component, starting from the class project. `useState` holds the books, the title field and the filter. The read and unread counts are computed from that state on every render, with no extra state to keep in sync. A "Fjern filteret" button turns the filter off and is disabled while it is already off, so the checkbox and the button share one piece of state |
+| Tuesday | `react-bokliste` | Components and props: each row moves into `BookRow`, which gets its book and its callbacks as props and adds a delete button. When a row disappears, focus moves to the summary after React has updated the page, so a screen reader reads the new counts |
+| Wednesday | `react-bokliste` | Routing and shared state: React Router splits the app into a list page and a page per book (`/books/:id`), with a not-found page for unknown addresses. `App` owns the books and the filter, so both survive navigation. The changes go through `booksReducer` with `useReducer`, a pure function tested with `node --test` (`npm test`) |
 | Thursday | `angular-bokliste` | The same book list in Angular, starting from the class project: standalone components, signals and a `BooksService` that both the list and the summary get with `inject`. My task replaces the "Vis bare uleste" checkbox with three radio buttons (all, unread, read). The selection is a pure function, `filterBooks`, tested with `node --test` (`npm test`) without Angular. The filter stays local to the list, so the summary still counts every book. When a row leaves the filter, focus moves to the summary once Angular has updated the page |
